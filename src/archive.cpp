@@ -319,13 +319,13 @@ namespace packcpp
             {
                 return normalizedPath.substr(normalizedPrefix.size());
             }
-            return Utf8Path(normalizedPath).filename().generic_string();
+            return PathToUtf8(Utf8Path(normalizedPath).filename());
         }
 
         std::string DefaultRebuiltRelPath(const ManifestEntry &entry, const AssetManifest &manifest)
         {
             const std::string relativePath = RelativePathAfterPrefix(entry.rawPath, manifest.layout.rawDir);
-            return (Utf8Path(manifest.layout.rebuiltDir) / Utf8Path(relativePath)).generic_string();
+            return PathToUtf8(Utf8Path(manifest.layout.rebuiltDir) / Utf8Path(relativePath));
         }
 
         ByteBuffer BuildStringTableBytes(const AssetManifest &manifest)
@@ -672,16 +672,19 @@ namespace packcpp
         std::string EnsureSuffix(const std::string &pathValue, const std::string &suffix)
         {
             fs::path path = Utf8Path(pathValue);
-            if (ToLowerAscii(path.extension().string()) == ToLowerAscii(suffix))
+
+            if (ToLowerAscii(PathToUtf8(path.extension())) == ToLowerAscii(suffix))
             {
-                return path.generic_string();
+                return PathToUtf8(path);
             }
+
             if (path.has_extension())
             {
                 path.replace_extension(Utf8ToWide(suffix));
-                return path.generic_string();
+                return PathToUtf8(path);
             }
-            return path.generic_string() + suffix;
+
+            return PathToUtf8(path) + suffix;
         }
 
         struct AssetTypeInfo
