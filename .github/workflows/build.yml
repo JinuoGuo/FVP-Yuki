@@ -1,0 +1,35 @@
+
+name: Build FVP-Yuki
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release x64
+        run: msbuild FVP-Yuki.sln /m /p:Configuration=Release /p:Platform=x64 /v:minimal
+
+      - name: Upload compiled files
+        uses: actions/upload-artifact@v4
+        with:
+          name: FVP-Yuki-Release-x64
+          path: |
+            build/Release/FVP-Yuki.exe
+            build/Release/FVP-Yuki-Core.dll
+          if-no-files-found: error
+          retention-days: 14
